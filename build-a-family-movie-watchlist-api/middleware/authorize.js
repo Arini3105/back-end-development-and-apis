@@ -1,14 +1,10 @@
-function authorizeModification(req, res, next) {
-  if (
-    req.user.role !== 'parent' &&
-    req.params.userId !== req.user.id
-  ) {
-    return res.status(403).json({
-      error: 'Access denied'
-    });
+export function authorizeModification(req, res, next) {
+  const role = req.user?.role;
+  const isOwner = String(req.params.userId) === String(req.user?.id);
+
+  if (role === "parent" || (role === "child" && isOwner)) {
+    return next();
   }
 
-  next();
+  return res.status(403).json({ error: "Access denied" });
 }
-
-module.exports = { authorizeModification };
